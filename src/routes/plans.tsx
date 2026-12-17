@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/table";
 import { useDeleteRow, useInsertRow, useUpdateRow } from "@/lib/mutations";
 import { cashPlansOptions, type CashPlan } from "@/lib/queries";
+import { HORIZONS, planEnd, horizonLabel } from "@/lib/planning";
 import { formatDate, formatUGX, monthKey, todayISO } from "@/lib/format";
 import { matchesScope, useScopeFilter } from "@/components/scope-context";
 import {
@@ -98,6 +99,9 @@ type PlanForm = {
   planned_on: string;
   status: string;
   notes: string;
+  horizon: string;
+  years: string;
+  ends_on: string;
 };
 
 const EMPTY_FORM: PlanForm = {
@@ -110,6 +114,9 @@ const EMPTY_FORM: PlanForm = {
   planned_on: todayISO(),
   status: "planned",
   notes: "",
+  horizon: "1",
+  years: "10",
+  ends_on: "",
 };
 
 function toForm(plan: CashPlan): PlanForm {
@@ -123,6 +130,9 @@ function toForm(plan: CashPlan): PlanForm {
     planned_on: plan.planned_on ?? "",
     status: plan.status,
     notes: plan.notes ?? "",
+    horizon: plan.ends_on && plan.planned_on && plan.ends_on !== planEnd(plan.planned_on, plan.horizon_months) ? "dates" : HORIZONS.some(h => h.value === String(plan.horizon_months)) ? String(plan.horizon_months) : "custom",
+    years: String(plan.horizon_months / 12),
+    ends_on: plan.ends_on ?? "",
   };
 }
 
@@ -138,10 +148,7 @@ function CashPlansPage() {
 
   const visible = plans.filter((plan) => matchesScope(scope, plan.scope));
 
-  const thisMonth = monthKey(new Date());
-  const monthPlans = visible.filter(
-    (plan) => plan.planned_on && monthKey(plan.planned_on) === thisMonth,
-  );
+  const monthPlans = visible;
 
   const plannedIn = monthPlans
     .filter((plan) => plan.direction === "in")
@@ -155,7 +162,7 @@ function CashPlansPage() {
     <>
       <PageHeader
         title="Cash plans"
-        description="What you expect in and out, and whether it actually happened."
+        description="Monthly to 100 years and beyond. Each amount is the total for its full planning horizon."
         action={
           <div className="flex items-center gap-3">
             <ScopeSwitch />
@@ -174,9 +181,9 @@ function CashPlansPage() {
       />
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <SummaryCard label="Planned in this month" value={formatUGX(plannedIn)} tone="income" />
-        <SummaryCard label="Planned out this month" value={formatUGX(plannedOut)} tone="expense" />
-        <SummaryCard label="Actual recorded" value={formatUGX(actual)} />
+        <SummaryCard label="Full-horizon planned in" value={formatUGX(plannedIn)} tone="income" />
+        <SummaryCard label="Full-horizon planned out" value={formatUGX(plannedOut)} tone="expense" />
+        <SummaryCard label="Plan progress recorded" value={formatUGX(actual)} />
       </div>
 
       <div className="mt-6">
@@ -223,7 +230,7 @@ function CashPlansPage() {
                     <TableCell>{categoryLabel(plan.category)}</TableCell>
                     <TableCell className="capitalize">{plan.scope}</TableCell>
                     <TableCell className="whitespace-nowrap">
-                      {formatDate(plan.planned_on)}
+                      {formatDate(plan.planned_on)}<br /><span className="text-xs text-muted-foreground">{horizonLabel(plan.horizon_months)} · to {formatDate(plan.ends_on)}</span>
                     </TableCell>
                     <TableCell className="num text-right">
                       {formatUGX(plan.planned_amount)}
@@ -348,7 +355,17 @@ function PlanDialog({
       return;
     }
 
+    const months = form.horizon === "dates" ? Math.max(1, Math.ceil((Date.parse(form.ends_on) - Date.parse(form.planned_on) + 86400000) / (86400000 * 30.4375))) : form.horizon === "custom" ? Number(form.years) * 12 : Number(form.horizon);
+    let endsOn: string;
+    try { endsOn = planEnd(form.planned_on, months); } catch (error) { toast.error(error instanceof Error ? error.message : "Invalid planning duration."); return; }
+    if (form.horizon === "custom" && !Number.isInteger(Number(form.years))) { toast.error("Enter a whole number of years."); return; }
+    if (form.horizon === "dates") {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(form.ends_on) || form.ends_on < form.planned_on) { toast.error("Choose an end date on or after the start date."); return; }
+      endsOn = form.ends_on;
+    }
     const values = {
+      horizon_months: months,
+      ends_on: endsOn,
       name: form.name.trim(),
       direction: form.direction as CashPlan["direction"],
       category: form.category,
@@ -389,7 +406,7 @@ function PlanDialog({
         <DialogHeader>
           <DialogTitle>{plan ? "Edit plan" : "New cash plan"}</DialogTitle>
           <DialogDescription>
-            Write down what you expect, then fill in the actual amount once it happens.
+            Enter total amounts for the entire horizon. Actual plan amounts are progress notes, not extra cash transactions.
           </DialogDescription>
         </DialogHeader>
 
@@ -425,6 +442,9 @@ function PlanDialog({
             onChange={(value) => set("actual_amount", value)}
             placeholder="0"
           />
+          <SelectField label="Planning horizon" value={form.horizon} onChange={value => set("horizon", value)} options={HORIZONS} />
+          {form.horizon === "custom" ? <NumberField label="Number of years" value={form.years} min={1} onChange={value => set("years", value)} hint="Whole years, including more than 100." /> : null}
+          {form.horizon === "dates" ? <DateField label="End date" value={form.ends_on} onChange={value => set("ends_on", value)} /> : null}
           <DateField
             label="Planned for"
             value={form.planned_on}

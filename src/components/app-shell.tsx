@@ -6,6 +6,8 @@ import {
   CalendarCheck,
   FolderKanban,
   HandCoins,
+  Home,
+  FileDown,
   LayoutDashboard,
   Menu,
   PiggyBank,
@@ -30,7 +32,9 @@ type AppPath =
   | "/investments"
   | "/debts"
   | "/projects"
-  | "/plans";
+  | "/plans"
+  | "/household"
+  | "/reports";
 
 const NAV: { to: AppPath; label: string; icon: LucideIcon }[] = [
   { to: "/", label: "Overview", icon: LayoutDashboard },
@@ -41,6 +45,8 @@ const NAV: { to: AppPath; label: string; icon: LucideIcon }[] = [
   { to: "/debts", label: "Debts & credits", icon: HandCoins },
   { to: "/projects", label: "Projects", icon: FolderKanban },
   { to: "/plans", label: "Cash plans", icon: CalendarCheck },
+  { to: "/household", label: "Household", icon: Home },
+  { to: "/reports", label: "Period reports", icon: FileDown },
 ];
 
 const SCOPE_OPTIONS: { value: ScopeFilter; label: string }[] = [

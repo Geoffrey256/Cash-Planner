@@ -37,3 +37,5 @@ use the editor.
 - Repayment balance changes belong in the database trigger, not a second browser save, to remain atomic.
 - Keep each domain in its own table and scope every record to its owner; linked payments must share the parent owner.
 - Keep UGX display formatting and recurring-frequency calculations in shared helpers for consistency.
+- Store household purchases as expense entries shared by Household and Cash out; keep household funding separate as internal transfers so reports never count it as spending.
+- Build period exports from the same typed report calculations as the screen, and prepare PDFs before download clicks to preserve mobile file sharing.

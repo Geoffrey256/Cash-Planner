@@ -168,3 +168,17 @@ export const overviewQueryKeys = [
   ["projects"],
   ["cash_plans"],
 ] as const;
+
+export type HouseholdFunding = Row<"household_funding">;
+export const householdFundingOptions = queryOptions({
+  queryKey: ["household_funding"],
+  queryFn: async () => {
+    const rows: HouseholdFunding[] = [];
+    for (;;) {
+      const { data, error } = await supabase.from("household_funding").select("*").order("funded_on", { ascending: false }).order("id", { ascending: false }).range(rows.length, rows.length + 499);
+      if (error) throw new Error(error.message);
+      if (!data.length) return rows;
+      rows.push(...data);
+    }
+  },
+});

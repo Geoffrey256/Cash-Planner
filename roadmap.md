@@ -28,3 +28,4 @@
 - [ ] Track daily household funding and actual family purchases without double-counting transfers
 - [ ] Add period reports, cash-flow comparison and CSV/PDF downloads
 - [ ] Verify rules, saving and downloads
+- [ ] Include both six-month and two-year planning, with freely customizable periods
