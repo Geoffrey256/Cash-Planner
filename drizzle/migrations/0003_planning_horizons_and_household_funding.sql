@@ -1,0 +1,12 @@
+ALTER TABLE public.cash_plans ADD COLUMN horizon_months integer NOT NULL DEFAULT 1 CHECK (horizon_months > 0 AND horizon_months <= 96000), ADD COLUMN ends_on date;
+ALTER TABLE public.expense_entries ADD COLUMN is_household boolean NOT NULL DEFAULT false;
+CREATE TABLE public.household_funding (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, amount numeric(14,2) NOT NULL CHECK (amount > 0), funded_on date NOT NULL DEFAULT CURRENT_DATE, notes text, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.household_funding TO authenticated;
+GRANT ALL ON public.household_funding TO service_role;
+ALTER TABLE public.household_funding ENABLE ROW LEVEL SECURITY;
+CREATE POLICY household_funding_select ON public.household_funding FOR SELECT TO authenticated USING (user_id = (select auth.uid()));
+CREATE POLICY household_funding_insert ON public.household_funding FOR INSERT TO authenticated WITH CHECK (user_id = (select auth.uid()));
+CREATE POLICY household_funding_update ON public.household_funding FOR UPDATE TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));
+CREATE POLICY household_funding_delete ON public.household_funding FOR DELETE TO authenticated USING (user_id = (select auth.uid()));
+CREATE INDEX household_funding_owner_date ON public.household_funding (user_id, funded_on DESC);
+CREATE INDEX household_expenses_owner_date ON public.expense_entries (user_id, spent_on DESC) WHERE is_household;
