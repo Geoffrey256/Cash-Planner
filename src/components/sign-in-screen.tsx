@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { toast } from "sonner";
 
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
 
 /** Google's multicolour "G", reproduced exactly per Google's branding guidelines. */
 function GoogleMark() {
@@ -49,7 +52,54 @@ const GOOGLE_BUTTON_STYLE = {
  * page stays protected without each route repeating the check.
  */
 export function SignInScreen() {
-  const [busy, setBusy] = useState<"google" | "lovable" | null>(null);
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [busy, setBusy] = useState<"google" | "lovable" | "credentials" | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [contact, setContact] = useState("");
+
+  async function submitCredentials(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy("credentials");
+
+    try {
+      if (mode === "signup") {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { data: { contact: contact.trim() } },
+        });
+
+        if (error) {
+          toast.error(error.message);
+          return;
+        }
+
+        toast.success(
+          data.session
+            ? "Your account has been created."
+            : "Account created. Check your email to confirm your address before signing in.",
+        );
+        return;
+      }
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Authentication failed. Please try again.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function signIn(provider: "google" | "lovable") {
     setBusy(provider);
@@ -105,7 +155,9 @@ export function SignInScreen() {
           </dl>
         </div>
 
-        <p className="text-xs opacity-60">Personal and business money, kept apart but seen together.</p>
+        <p className="text-xs opacity-60">
+          Personal and business money, kept apart but seen together.
+        </p>
       </div>
 
       <div className="flex items-center justify-center px-6 py-16">
@@ -118,10 +170,85 @@ export function SignInScreen() {
           </div>
 
           <div className="space-y-1">
-            <h2 className="display text-3xl">Sign in</h2>
+            <h2 className="display text-3xl">
+              {mode === "signup" ? "Create your account" : "Sign in"}
+            </h2>
             <p className="text-sm text-muted-foreground">
-              Choose how you'd like to continue. Your records stay private to your account.
+              {mode === "signup"
+                ? "Use your email and password to get started. Your records stay private to your account."
+                : "Sign in with your email and password. Your records stay private to your account."}
             </p>
+          </div>
+
+          <form className="space-y-4" onSubmit={submitCredentials}>
+            {mode === "signup" ? (
+              <div className="space-y-2">
+                <Label htmlFor="contact">Contact number</Label>
+                <Input
+                  id="contact"
+                  name="contact"
+                  type="tel"
+                  autoComplete="tel"
+                  value={contact}
+                  onChange={(event) => setContact(event.target.value)}
+                  required
+                />
+              </div>
+            ) : null}
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                minLength={6}
+              />
+            </div>
+            <Button type="submit" className="h-11 w-full" disabled={busy !== null}>
+              {busy === "credentials"
+                ? mode === "signup"
+                  ? "Creating account…"
+                  : "Signing in…"
+                : mode === "signup"
+                  ? "Create account"
+                  : "Sign in with email"}
+            </Button>
+          </form>
+
+          <p className="text-center text-sm text-muted-foreground">
+            {mode === "signup" ? "Already have an account?" : "New to Cash Flow Compass?"}{" "}
+            <button
+              type="button"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+              onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
+            >
+              {mode === "signup" ? "Sign in" : "Create an account"}
+            </button>
+          </p>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+            </div>
           </div>
 
           <div className="space-y-3">
