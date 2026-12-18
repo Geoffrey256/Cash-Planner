@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Link } from "@tanstack/react-router";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { toast } from "sonner";
 
@@ -54,6 +55,7 @@ const GOOGLE_BUTTON_STYLE = {
 export function SignInScreen() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [busy, setBusy] = useState<"google" | "lovable" | "credentials" | null>(null);
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [contact, setContact] = useState("");
@@ -65,9 +67,12 @@ export function SignInScreen() {
     try {
       if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
+          email: email.trim().toLowerCase(),
           password,
-          options: { data: { contact: contact.trim() } },
+          options: {
+            data: { full_name: fullName.trim(), contact: contact.trim() },
+            emailRedirectTo: window.location.origin,
+          },
         });
 
         if (error) {
@@ -84,7 +89,7 @@ export function SignInScreen() {
       }
 
       const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         password,
       });
 
@@ -182,18 +187,31 @@ export function SignInScreen() {
 
           <form className="space-y-4" onSubmit={submitCredentials}>
             {mode === "signup" ? (
-              <div className="space-y-2">
-                <Label htmlFor="contact">Contact number</Label>
-                <Input
-                  id="contact"
-                  name="contact"
-                  type="tel"
-                  autoComplete="tel"
-                  value={contact}
-                  onChange={(event) => setContact(event.target.value)}
-                  required
-                />
-              </div>
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="full-name">Full name</Label>
+                  <Input
+                    id="full-name"
+                    name="full-name"
+                    autoComplete="name"
+                    value={fullName}
+                    onChange={(event) => setFullName(event.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="contact">Contact number</Label>
+                  <Input
+                    id="contact"
+                    name="contact"
+                    type="tel"
+                    autoComplete="tel"
+                    value={contact}
+                    onChange={(event) => setContact(event.target.value)}
+                    required
+                  />
+                </div>
+              </>
             ) : null}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
@@ -220,6 +238,16 @@ export function SignInScreen() {
                 minLength={6}
               />
             </div>
+            {mode === "signin" ? (
+              <div className="text-right">
+                <Link
+                  to="/forgot-password"
+                  className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+            ) : null}
             <Button type="submit" className="h-11 w-full" disabled={busy !== null}>
               {busy === "credentials"
                 ? mode === "signup"

@@ -67,6 +67,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { session, loading, email } = useAuth();
   const { pathname } = useLocation();
 
+  if (pathname === "/forgot-password" || pathname === "/reset-password") return children;
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">

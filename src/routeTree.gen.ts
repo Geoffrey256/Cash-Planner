@@ -13,12 +13,14 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CashInRouteImport } from './routes/cash-in'
 import { Route as CashOutRouteImport } from './routes/cash-out'
 import { Route as DebtsRouteImport } from './routes/debts'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as HouseholdRouteImport } from './routes/household'
 import { Route as IncomeRouteImport } from './routes/income'
 import { Route as InvestmentsRouteImport } from './routes/investments'
 import { Route as PlansRouteImport } from './routes/plans'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -38,6 +40,11 @@ const CashOutRoute = CashOutRouteImport.update({
 const DebtsRoute = DebtsRouteImport.update({
   id: '/debts',
   path: '/debts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HouseholdRoute = HouseholdRouteImport.update({
@@ -70,30 +77,39 @@ const ReportsRoute = ReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cash-in': typeof CashInRoute
   '/cash-out': typeof CashOutRoute
   '/debts': typeof DebtsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/household': typeof HouseholdRoute
   '/income': typeof IncomeRoute
   '/investments': typeof InvestmentsRoute
   '/plans': typeof PlansRoute
   '/projects': typeof ProjectsRoute
   '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cash-in': typeof CashInRoute
   '/cash-out': typeof CashOutRoute
   '/debts': typeof DebtsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/household': typeof HouseholdRoute
   '/income': typeof IncomeRoute
   '/investments': typeof InvestmentsRoute
   '/plans': typeof PlansRoute
   '/projects': typeof ProjectsRoute
   '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -101,12 +117,14 @@ export interface FileRoutesById {
   '/cash-in': typeof CashInRoute
   '/cash-out': typeof CashOutRoute
   '/debts': typeof DebtsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/household': typeof HouseholdRoute
   '/income': typeof IncomeRoute
   '/investments': typeof InvestmentsRoute
   '/plans': typeof PlansRoute
   '/projects': typeof ProjectsRoute
   '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -115,36 +133,42 @@ export interface FileRouteTypes {
     | '/cash-in'
     | '/cash-out'
     | '/debts'
+    | '/forgot-password'
     | '/household'
     | '/income'
     | '/investments'
     | '/plans'
     | '/projects'
     | '/reports'
+    | '/reset-password'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/cash-in'
     | '/cash-out'
     | '/debts'
+    | '/forgot-password'
     | '/household'
     | '/income'
     | '/investments'
     | '/plans'
     | '/projects'
     | '/reports'
+    | '/reset-password'
   id:
     | '__root__'
     | '/'
     | '/cash-in'
     | '/cash-out'
     | '/debts'
+    | '/forgot-password'
     | '/household'
     | '/income'
     | '/investments'
     | '/plans'
     | '/projects'
     | '/reports'
+    | '/reset-password'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -152,12 +176,14 @@ export interface RootRouteChildren {
   CashInRoute: typeof CashInRoute
   CashOutRoute: typeof CashOutRoute
   DebtsRoute: typeof DebtsRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   HouseholdRoute: typeof HouseholdRoute
   IncomeRoute: typeof IncomeRoute
   InvestmentsRoute: typeof InvestmentsRoute
   PlansRoute: typeof PlansRoute
   ProjectsRoute: typeof ProjectsRoute
   ReportsRoute: typeof ReportsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -188,6 +214,13 @@ declare module '@tanstack/react-router' {
       path: '/debts'
       fullPath: '/debts'
       preLoaderRoute: typeof DebtsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/household': {
@@ -232,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -240,12 +280,14 @@ const rootRouteChildren: RootRouteChildren = {
   CashInRoute: CashInRoute,
   CashOutRoute: CashOutRoute,
   DebtsRoute: DebtsRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   HouseholdRoute: HouseholdRoute,
   IncomeRoute: IncomeRoute,
   InvestmentsRoute: InvestmentsRoute,
   PlansRoute: PlansRoute,
   ProjectsRoute: ProjectsRoute,
   ReportsRoute: ReportsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
